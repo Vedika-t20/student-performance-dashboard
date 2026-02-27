@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Student Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Student Performance Dashboard</h1>
+
+        <div class="cards">
+            <div class="card blue">
+                <h3>Total Students</h3>
+                <p>{{ total_students }}</p>
+            </div>
+
+            <div class="card green">
+                <h3>Class Average</h3>
+                <p>{{ class_average }}</p>
+            </div>
+
+            <div class="card red">
+                <h3>Topper</h3>
+                <p>{{ topper }}</p>
+            </div>
+        </div>
+
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Maths</th>
+                <th>Science</th>
+                <th>English</th>
+                <th>Total</th>
+            </tr>
+
+            {% for student in students %}
+            <tr>
+                <td>{{ student.Name }}</td>
+                <td>{{ student.Maths }}</td>
+                <td>{{ student.Science }}</td>
+                <td>{{ student.English }}</td>
+                <td>{{ student.Total }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+
+            const students = {}
+            students | tojson | safe
+        }, );
+
+        const names = [];
+        const totals = [];
+
+        for (let i = 0; i < students.length; i++) {
+            names.push(students[i].Name);
+            totals.push(Number(students[i].Total));
+        }
+
+        const ctx = document.getElementById("marksChart").getContext("2d");
+
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: names,
+                datasets: [{
+                    label: "Total Marks",
+                    data: totals,
+                    backgroundColor: "#3498db"
+                }]
+            }
+        });
+    </script>
+
+</body>
+
+</html>
