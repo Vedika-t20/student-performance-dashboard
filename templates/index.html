@@ -5,7 +5,6 @@
     <title>Student Dashboard</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -31,6 +30,10 @@
             </div>
         </div>
 
+        <!-- Search -->
+        <input type="text" id="searchInput" placeholder="Search student..." onkeyup="searchStudent()">
+
+        <!-- Table -->
         <table>
             <tr>
                 <th>Name</th>
@@ -41,12 +44,12 @@
             </tr>
 
             {% for student in students %}
-            <tr>
-                <td>{{ student.Name }}</td>
-                <td>{{ student.Maths }}</td>
-                <td>{{ student.Science }}</td>
-                <td>{{ student.English }}</td>
-                <td>{{ student.Total }}</td>
+           <tr class="{% if student.Name == topper %}topper-row{% endif %}">
+            <td>{{ student.Name }}</td>
+            <td>{{ student.Maths }}</td>
+            <td>{{ student.Science }}</td>
+            <td>{{ student.English }}</td>
+            <td>{{ student.Total }}</td>
             </tr>
             {% endfor %}
         </table>
@@ -54,34 +57,39 @@
     </div>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        function searchStudent() {
+            let input = document.getElementById("searchInput").value.toLowerCase();
+            let rows = document.querySelectorAll("table tr");
 
-            const students = {}
-            students | tojson | safe
-        }, );
-
-        const names = [];
-        const totals = [];
-
-        for (let i = 0; i < students.length; i++) {
-            names.push(students[i].Name);
-            totals.push(Number(students[i].Total));
-        }
-
-        const ctx = document.getElementById("marksChart").getContext("2d");
-
-        new Chart(ctx, {
-            type: "bar",
-            data: {
-                labels: names,
-                datasets: [{
-                    label: "Total Marks",
-                    data: totals,
-                    backgroundColor: "#3498db"
-                }]
+            for (let i = 1; i < rows.length; i++) {
+                let name = rows[i].cells[0].innerText.toLowerCase();
+                rows[i].style.display = name.includes(input) ? "" : "none";
             }
-        });
+        }
     </script>
+    <script>
+function searchStudent() {
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let table = document.querySelector("table");
+    let rows = Array.from(table.rows).slice(1); // skip header
+
+    // Filter rows
+    rows.forEach(row => {
+        let name = row.cells[0].innerText.toLowerCase();
+        row.style.display = name.includes(input) ? "" : "none";
+    });
+
+    // Sort matching rows to top
+    rows.sort((a, b) => {
+        let aMatch = a.cells[0].innerText.toLowerCase().includes(input);
+        let bMatch = b.cells[0].innerText.toLowerCase().includes(input);
+        return bMatch - aMatch; // true first
+    });
+
+    // Re-append rows in new order
+    rows.forEach(row => table.appendChild(row));
+}
+</script>
 
 </body>
 
